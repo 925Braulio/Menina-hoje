@@ -96,7 +96,7 @@ function Navbar() {
                   key={link.path}
                   to={link.path}
                   onClick={() => setIsOpen(false)}
-                  className={`block text-lg font-medium ${
+                  className={`block text-lg font-bold ${
                     location.pathname === link.path ? 'text-brand-orange' : 'text-gray-600'
                   }`}
                 >
@@ -113,44 +113,44 @@ function Navbar() {
 
 function Footer() {
   return (
-    <footer className="bg-gray-50 border-t border-gray-100 pt-16 pb-8">
+    <footer className="bg-slate-950 text-white border-t border-white/5 pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center space-x-2 mb-6">
-              <div className="w-8 h-8 bg-orange-gradient rounded-full flex items-center justify-center">
+              <div className="w-8 h-8 orange-gradient rounded-full flex items-center justify-center">
                 <span className="text-white font-bold text-sm">MH</span>
               </div>
-              <span className="font-display font-bold text-lg text-gray-900">
+              <span className="font-display font-bold text-lg text-white">
                 Menina Hoje, <span className="text-brand-orange">Líder Amanhã</span>
               </span>
             </div>
-            <p className="text-gray-500 max-w-sm mb-6">
+            <p className="text-gray-400 max-w-sm mb-6">
               Um movimento de dignidade, conhecimento e esperança para o futuro da mulher angolana.
               Promovendo o empoderamento feminino nas escolas públicas de Luanda.
             </p>
           </div>
           <div>
-            <h4 className="font-display font-semibold text-gray-900 mb-6">Links Rápidos</h4>
-            <ul className="space-y-4 text-gray-500">
-              <li><Link to="/sobre" className="hover:text-brand-orange">Sobre o Projeto</Link></li>
-              <li><Link to="/pilares" className="hover:text-brand-orange">Pilares</Link></li>
-              <li><Link to="/participar" className="hover:text-brand-orange">Como Participar</Link></li>
-              <li><Link to="/inscrever" className="hover:text-brand-orange">Inscrições</Link></li>
+            <h4 className="font-display font-bold text-white mb-6 uppercase tracking-widest text-xs">Links Rápidos</h4>
+            <ul className="space-y-4 text-gray-400">
+              <li><Link to="/sobre" className="hover:text-brand-orange transition-colors">Sobre o Projeto</Link></li>
+              <li><Link to="/pilares" className="hover:text-brand-orange transition-colors">Pilares</Link></li>
+              <li><Link to="/participar" className="hover:text-brand-orange transition-colors">Como Participar</Link></li>
+              <li><Link to="/inscrever" className="hover:text-brand-orange transition-colors">Inscrições</Link></li>
             </ul>
           </div>
           <div>
-            <h4 className="font-display font-semibold text-gray-900 mb-6">Admin</h4>
-            <ul className="space-y-4 text-gray-500">
-              <li><Link to="/admin" className="hover:text-brand-orange flex items-center space-x-2">
+            <h4 className="font-display font-bold text-white mb-6 uppercase tracking-widest text-xs">Admin</h4>
+            <ul className="space-y-4 text-gray-400">
+              <li><Link to="/admin" className="hover:text-brand-orange flex items-center space-x-2 transition-colors">
                 <LayoutDashboard size={14} /> <span>Acesso Restrito</span>
               </Link></li>
             </ul>
           </div>
         </div>
-        <div className="border-t border-gray-200 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
           <p>© 2024 Associação para o Desenvolvimento da Juventude de Angola (ADEJA).</p>
-          <p className="mt-4 md:mt-0">Secretariado Provincial de Luanda</p>
+          <p className="mt-4 md:mt-0 font-bold uppercase tracking-widest text-[10px]">Secretariado Provincial de Luanda</p>
         </div>
       </div>
     </footer>

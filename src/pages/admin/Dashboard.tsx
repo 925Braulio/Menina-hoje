@@ -7,7 +7,7 @@ import {
   Users, Search, Filter, LogOut, ChevronRight, 
   CheckCircle, XCircle, Trash2, Edit2, Loader2, 
   RefreshCcw, User, UserPlus, Heart, HandIcon, Coins,
-  Calendar, Phone, Mail, MessageSquare
+  Calendar, Phone, Mail, MessageSquare, Settings, X
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '@/src/lib/supabase';
 import { dataService } from '@/src/services/dataService';
@@ -23,6 +23,9 @@ export default function AdminDashboard() {
   const [selectedInscricao, setSelectedInscricao] = useState<Inscricao | null>(null);
   const [editLoading, setEditLoading] = useState(false);
   const [adminUser, setAdminUser] = useState<any>(null);
+  const [showProfile, setShowProfile] = useState(false);
+  const [profileMsg, setProfileMsg] = useState({ type: '', text: '' });
+  const [profileForm, setProfileForm] = useState({ email: '', password: '', confirmPassword: '' });
 
   useEffect(() => {
     checkAuth();
@@ -31,20 +34,58 @@ export default function AdminDashboard() {
 
   const checkAuth = async () => {
     const isDemoAuth = localStorage.getItem('adeja_demo_auth') === 'true';
+    const demoEmail = localStorage.getItem('adeja_admin_email') || 'braulio@gmail.com';
     
     if (isSupabaseConfigured) {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user && !isDemoAuth) {
         navigate('/admin');
       } else {
-        setAdminUser(user || { email: 'braulio@gmail.com' });
+        setAdminUser(user || { email: demoEmail });
+        setProfileForm(prev => ({ ...prev, email: user?.email || demoEmail }));
       }
     } else {
       if (!isDemoAuth) {
         navigate('/admin');
       } else {
-        setAdminUser({ email: 'braulio@gmail.com' });
+        setAdminUser({ email: demoEmail });
+        setProfileForm(prev => ({ ...prev, email: demoEmail }));
       }
+    }
+  };
+
+  const handleUpdateProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileMsg({ type: '', text: '' });
+
+    if (profileForm.password && profileForm.password !== profileForm.confirmPassword) {
+      setProfileMsg({ type: 'error', text: 'As senhas não coincidem.' });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (isSupabaseConfigured && adminUser?.id) {
+        const updates: any = { email: profileForm.email };
+        if (profileForm.password) updates.password = profileForm.password;
+        
+        const { error } = await supabase.auth.updateUser(updates);
+        if (error) throw error;
+      } else {
+        // Modo Demo: Salvar no localStorage
+        localStorage.setItem('adeja_admin_email', profileForm.email);
+        if (profileForm.password) {
+          localStorage.setItem('adeja_admin_pass', profileForm.password);
+        }
+      }
+      
+      setProfileMsg({ type: 'success', text: 'Perfil atualizado com sucesso!' });
+      setAdminUser((prev: any) => ({ ...prev, email: profileForm.email }));
+      setTimeout(() => setShowProfile(false), 2000);
+    } catch (err: any) {
+      setProfileMsg({ type: 'error', text: err.message || 'Erro ao atualizar perfil.' });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -118,19 +159,19 @@ export default function AdminDashboard() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'aprovada': return 'text-green-600 bg-green-50 border-green-100';
-      case 'rejeitada': return 'text-red-600 bg-red-50 border-red-100';
-      default: return 'text-amber-600 bg-amber-50 border-amber-100';
+      case 'aprovada': return 'text-green-700 bg-green-50 border-green-200 font-black';
+      case 'rejeitada': return 'text-red-700 bg-red-50 border-red-200 font-black';
+      default: return 'text-amber-700 bg-amber-50 border-amber-200 font-black';
     }
   };
 
   const getTypeIcon = (tipo: string) => {
     switch (tipo) {
-      case 'Beneficiária': return <UserPlus size={18} className="text-pink-500" />;
-      case 'Voluntário': return <HandIcon size={18} className="text-blue-500" />;
-      case 'Apoiador': return <Heart size={18} className="text-red-500" />;
-      case 'Investidor': return <Coins size={18} className="text-amber-500" />;
-      default: return <Users size={18} className="text-gray-500" />;
+      case 'Beneficiária': return <UserPlus size={22} strokeWidth={3} className="text-pink-600" />;
+      case 'Voluntário': return <HandIcon size={22} strokeWidth={3} className="text-blue-600" />;
+      case 'Apoiador': return <Heart size={22} strokeWidth={3} className="text-red-600" />;
+      case 'Investidor': return <Coins size={22} strokeWidth={3} className="text-amber-600" />;
+      default: return <Users size={22} strokeWidth={3} className="text-slate-800" />;
     }
   };
 
@@ -179,22 +220,31 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="mt-auto p-8 border-t border-gray-50">
-          <div className="flex items-center space-x-3 mb-6 p-3 rounded-2xl bg-gray-50">
-            <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center text-gray-500">
-              <User size={20} />
+        <div className="mt-auto p-6 space-y-3 border-t border-gray-100">
+          <button 
+            onClick={() => setShowProfile(true)}
+            className="w-full flex items-center space-x-3 px-4 py-3 bg-slate-50 text-slate-900 rounded-xl text-sm font-black hover:bg-slate-100 transition-all border border-slate-200"
+          >
+            <Settings size={20} strokeWidth={3} />
+            <span>Meu Perfil</span>
+          </button>
+          
+          <div className="flex items-center space-x-3 p-3 rounded-2xl bg-slate-100 border border-slate-200">
+            <div className="w-10 h-10 bg-brand-orange-light rounded-full flex items-center justify-center text-white shadow-sm">
+              <User size={22} strokeWidth={3} />
             </div>
             <div className="flex flex-col overflow-hidden">
-              <span className="text-sm font-bold text-gray-900 truncate">{adminUser?.email?.split('@')[0]}</span>
-              <span className="text-[10px] text-gray-400 uppercase font-bold tracking-tight">Administrador</span>
+              <span className="text-sm font-black text-slate-900 truncate">{adminUser?.email}</span>
+              <span className="text-[10px] text-slate-600 uppercase font-bold tracking-tight">Administrador</span>
             </div>
           </div>
+          
           <button 
             onClick={handleLogout}
-            className="w-full flex items-center justify-center space-x-2 px-4 py-3 border border-gray-200 text-gray-500 rounded-xl text-sm font-bold hover:bg-red-50 hover:text-red-600 hover:border-red-100 transition-all"
+            className="w-full flex items-center justify-center space-x-2 px-4 py-3 border-2 border-red-100 text-red-600 rounded-xl text-sm font-black hover:bg-red-600 hover:text-white transition-all shadow-sm"
           >
-            <LogOut size={18} />
-            <span>Encerrar Sessão</span>
+            <LogOut size={20} strokeWidth={3} />
+            <span>Sair</span>
           </button>
         </div>
       </aside>
@@ -215,18 +265,12 @@ export default function AdminDashboard() {
               />
             </div>
             <button 
-              onClick={fetchInscricoes}
-              className="p-2 text-gray-400 hover:text-brand-orange transition-colors"
+              onClick={() => setShowProfile(true)}
+              className="p-2 text-slate-900 hover:text-brand-orange transition-colors"
             >
-              <RefreshCcw size={20} className={loading ? "animate-spin" : ""} />
+              <Settings size={22} strokeWidth={3} />
             </button>
-          </div>
-          
-          <div className="flex items-center space-x-2 md:hidden">
-             <div className="w-8 h-8 bg-orange-gradient rounded-lg flex items-center justify-center">
-              <span className="text-white text-xs font-bold">MH</span>
-            </div>
-             <button onClick={handleLogout} className="p-2 text-gray-400"><LogOut size={20} /></button>
+             <button onClick={handleLogout} className="p-2 text-red-600"><LogOut size={22} strokeWidth={3} /></button>
           </div>
         </header>
 
@@ -278,11 +322,12 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                     
-                    <h4 className="font-bold text-gray-900 mb-1 truncate">{inscricao.nome}</h4>
-                    <p className="text-sm text-gray-500 truncate mb-1">{inscricao.email}</p>
-                    <p className="text-[10px] text-gray-400 uppercase font-bold tracking-tight">
+                    <h4 className="font-black text-slate-900 text-lg mb-1 truncate leading-tight">{inscricao.nome}</h4>
+                    <p className="text-sm text-slate-700 font-bold truncate mb-2">{inscricao.email}</p>
+                    <div className="flex items-center text-[11px] text-slate-500 uppercase font-black tracking-widest bg-slate-50 px-2 py-1 rounded-lg w-fit">
+                      <Calendar size={12} className="mr-1.5" />
                       {new Date(inscricao.created_at).toLocaleDateString('pt-BR', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </p>
+                    </div>
                   </button>
                 ))}
               </div>
@@ -348,33 +393,33 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-                  <div className="p-6 rounded-3xl bg-gray-50 border border-gray-100">
-                    <div className="flex items-center space-x-3 text-gray-400 mb-4">
-                      <Mail size={16} />
-                      <span className="text-xs font-bold uppercase tracking-widest">E-mail</span>
+                  <div className="p-8 rounded-[32px] bg-white border-4 border-slate-100 shadow-sm">
+                    <div className="flex items-center space-x-3 text-slate-400 mb-4">
+                      <Mail size={18} strokeWidth={3} className="text-brand-orange" />
+                      <span className="text-xs font-black uppercase tracking-[0.2em]">E-mail</span>
                     </div>
-                    <p className="text-gray-900 font-bold break-all">{selectedInscricao.email}</p>
+                    <p className="text-slate-900 font-black text-xl break-all">{selectedInscricao.email}</p>
                   </div>
-                  <div className="p-6 rounded-3xl bg-gray-50 border border-gray-100">
-                    <div className="flex items-center space-x-3 text-gray-400 mb-4">
-                      <Phone size={16} />
-                      <span className="text-xs font-bold uppercase tracking-widest">Telefone</span>
+                  <div className="p-8 rounded-[32px] bg-white border-4 border-slate-100 shadow-sm">
+                    <div className="flex items-center space-x-3 text-slate-400 mb-4">
+                      <Phone size={18} strokeWidth={3} className="text-brand-orange" />
+                      <span className="text-xs font-black uppercase tracking-[0.2em]">Telefone</span>
                     </div>
-                    <p className="text-gray-900 font-bold">{selectedInscricao.telefone}</p>
+                    <p className="text-slate-900 font-black text-xl">{selectedInscricao.telefone}</p>
                   </div>
-                  <div className="p-6 rounded-3xl bg-gray-50 border border-gray-100">
-                    <div className="flex items-center space-x-3 text-gray-400 mb-4">
-                      <Calendar size={16} />
-                      <span className="text-xs font-bold uppercase tracking-widest">Idade</span>
+                  <div className="p-8 rounded-[32px] bg-white border-4 border-slate-100 shadow-sm">
+                    <div className="flex items-center space-x-3 text-slate-400 mb-4">
+                      <Calendar size={18} strokeWidth={3} className="text-brand-orange" />
+                      <span className="text-xs font-black uppercase tracking-[0.2em]">Idade</span>
                     </div>
-                    <p className="text-gray-900 font-bold">{selectedInscricao.idade} anos</p>
+                    <p className="text-slate-900 font-black text-xl">{selectedInscricao.idade} anos</p>
                   </div>
-                   <div className="p-6 rounded-3xl bg-gray-50 border border-gray-100">
-                    <div className="flex items-center space-x-3 text-gray-400 mb-4">
-                      <Calendar size={16} />
-                      <span className="text-xs font-bold uppercase tracking-widest">Data de Inscrição</span>
+                   <div className="p-8 rounded-[32px] bg-white border-4 border-slate-100 shadow-sm">
+                    <div className="flex items-center space-x-3 text-slate-400 mb-4">
+                      <Calendar size={18} strokeWidth={3} className="text-brand-orange" />
+                      <span className="text-xs font-black uppercase tracking-[0.2em]">Inscrição</span>
                     </div>
-                    <p className="text-gray-900 font-bold">
+                    <p className="text-slate-900 font-black text-xl">
                        {new Date(selectedInscricao.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
                     </p>
                   </div>
@@ -386,24 +431,24 @@ export default function AdminDashboard() {
                       <MessageSquare size={16} />
                       <span className="text-xs font-bold uppercase tracking-widest">Mensagem do Candidato</span>
                     </div>
-                    <div className="p-8 rounded-[32px] bg-brand-orange/5 text-gray-700 italic leading-relaxed text-lg relative">
-                      <div className="absolute top-4 left-4 text-brand-orange opacity-20 scale-[5]">"</div>
-                      {selectedInscricao.mensagem}
+                    <div className="p-8 rounded-[32px] bg-slate-900 text-white font-medium leading-relaxed text-lg relative border-l-8 border-brand-orange shadow-lg">
+                      <div className="absolute top-2 left-4 text-brand-orange opacity-40 text-6xl font-serif">"</div>
+                      <p className="relative z-10 pl-6">{selectedInscricao.mensagem}</p>
                     </div>
                   </div>
                 )}
 
                 <div className="mb-12 pt-12 border-t border-gray-100">
-                  <div className="flex items-center space-x-3 text-gray-400 mb-6">
-                    <Edit2 size={16} />
-                    <span className="text-xs font-bold uppercase tracking-widest">Ações e Resposta Admin</span>
+                  <div className="flex items-center space-x-3 text-slate-900 mb-6 font-black uppercase tracking-[0.2em] text-xs">
+                    <Edit2 size={18} strokeWidth={3} className="text-brand-orange" />
+                    <span>Ações e Resposta Admin</span>
                   </div>
                   
-                  <div className="space-y-6">
+                  <div className="space-y-8">
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-3 ml-1">Observações ou Resposta Interna</label>
+                      <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-4 ml-1">Observações ou Resposta Interna</label>
                       <textarea 
-                        className="w-full p-6 bg-gray-50 border border-gray-200 rounded-3xl focus:outline-none focus:ring-2 focus:ring-brand-orange/20 min-h-[150px]"
+                        className="w-full p-8 bg-slate-50 border-4 border-slate-100 rounded-[32px] focus:outline-none focus:ring-4 focus:ring-brand-orange/10 font-bold text-slate-900 text-lg"
                         placeholder="Escreva uma resposta ou nota sobre este candidato..."
                         defaultValue={selectedInscricao.resposta_admin || ''}
                         onBlur={(e) => updateStatus(selectedInscricao.id, selectedInscricao.status, e.target.value)}
@@ -457,6 +502,106 @@ export default function AdminDashboard() {
           </div>
         </div>
       </main>
+
+      {/* Profile Modal */}
+      <AnimatePresence>
+        {showProfile && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowProfile(false)}
+              className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="relative w-full max-w-md bg-white rounded-[40px] shadow-2xl overflow-hidden"
+            >
+              <div className="p-8 border-b border-gray-100 flex items-center justify-between bg-slate-50">
+                <div className="flex items-center space-x-3">
+                  <div className="w-12 h-12 bg-orange-gradient rounded-2xl flex items-center justify-center shadow-lg shadow-orange-500/20">
+                    <Settings className="text-white" size={24} strokeWidth={3} />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-black text-slate-900">Meu Perfil</h2>
+                    <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">Configurações de Acesso</p>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => setShowProfile(false)}
+                  className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-400 hover:text-slate-900"
+                >
+                  <X size={24} strokeWidth={3} />
+                </button>
+              </div>
+
+              <form onSubmit={handleUpdateProfile} className="p-8 space-y-6">
+                {profileMsg.text && (
+                  <div className={cn(
+                    "p-4 rounded-2xl text-sm font-bold border",
+                    profileMsg.type === 'error' ? "bg-red-50 border-red-100 text-red-600" : "bg-green-50 border-green-100 text-green-600"
+                  )}>
+                    {profileMsg.text}
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">E-mail de Acesso</label>
+                    <div className="relative">
+                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                      <input 
+                        type="email" 
+                        required
+                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-brand-orange focus:outline-none font-bold text-slate-900"
+                        value={profileForm.email}
+                        onChange={e => setProfileForm(prev => ({ ...prev, email: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100">
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Alterar Senha (Opcional)</p>
+                    <div className="space-y-4">
+                      <div className="relative">
+                        <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                        <input 
+                          type="password" 
+                          placeholder="Nova senha"
+                          className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-brand-orange focus:outline-none font-bold text-slate-900"
+                          value={profileForm.password}
+                          onChange={e => setProfileForm(prev => ({ ...prev, password: e.target.value }))}
+                        />
+                      </div>
+                      <div className="relative">
+                        <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                        <input 
+                          type="password" 
+                          placeholder="Confirmar nova senha"
+                          className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-brand-orange focus:outline-none font-bold text-slate-900"
+                          value={profileForm.confirmPassword}
+                          onChange={e => setProfileForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button 
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-5 orange-gradient text-white rounded-2xl font-black text-lg shadow-xl shadow-orange-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50"
+                >
+                  {loading ? <Loader2 className="animate-spin mx-auto" size={24} /> : "Salvar Alterações"}
+                </button>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

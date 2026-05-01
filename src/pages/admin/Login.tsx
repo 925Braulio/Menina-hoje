@@ -20,8 +20,9 @@ export default function AdminLogin() {
     setLoading(true);
     setError(null);
 
-    // DADOS DE ACESSO SOLICITADOS: braulio@gmail.com / 1234567
-    const isMasterUser = email === 'braulio@gmail.com' && password === '1234567';
+    const storedEmail = localStorage.getItem('adeja_admin_email') || 'braulio@gmail.com';
+    const storedPass = localStorage.getItem('adeja_admin_pass') || '1234567';
+    const isMasterUser = email === storedEmail && password === storedPass;
 
     if (!isSupabaseConfigured) {
       if (isMasterUser) {
