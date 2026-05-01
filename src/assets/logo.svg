@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 200">
+  <!-- Graphic Part -->
+  <g transform="translate(50, 40)">
+    <!-- Swooshes -->
+    <path d="M-20,120 Q50,120 120,20 Q80,10 50,20 Q10,40 -20,120" fill="#2D002E" opacity="0.8"/>
+    <path d="M-10,120 Q60,110 130,30 Q90,20 60,30 Q20,50 -10,120" fill="#00838F" opacity="0.8"/>
+    <path d="M0,120 Q70,100 140,40 Q100,30 70,40 Q30,60 0,120" fill="#FFB300" opacity="0.8"/>
+    <path d="M10,120 Q80,90 150,50 Q110,40 80,50 Q40,70 10,120" fill="#F27D26" opacity="0.8"/>
+    <path d="M20,120 Q90,80 160,60 Q120,50 90,60 Q50,80 20,120" fill="#E91E63" opacity="0.8"/>
+    
+    <!-- Girl Silhouette -->
+    <path d="M80,110 Q75,100 70,80 Q65,60 75,50 Q85,40 95,50 Q105,60 100,80 Q95,100 90,110 L80,110" fill="#2D002E"/>
+    <!-- Head/Hair -->
+    <circle cx="85" cy="45" r="15" fill="#2D002E"/>
+    <circle cx="75" cy="40" r="8" fill="#2D002E"/>
+    <circle cx="95" cy="40" r="8" fill="#2D002E"/>
+    <circle cx="85" cy="30" r="8" fill="#2D002E"/>
+    
+    <!-- Arm reaching up -->
+    <path d="M95,55 Q115,40 125,15" stroke="#2D002E" stroke-width="4" fill="none" stroke-linecap="round"/>
+    
+    <!-- Star -->
+    <path d="M125,5 L128,12 L135,12 L130,17 L132,24 L125,20 L118,24 L120,17 L115,12 L122,12 Z" fill="#FFB300"/>
+  </g>
+  
+  <!-- Separator -->
+  <line x1="220" y1="40" x2="220" y2="160" stroke="#F27D26" stroke-width="2"/>
+  
+  <!-- Text Part -->
+  <text x="240" y="90" font-family="Arial, sans-serif" font-weight="bold" font-size="40" fill="#2D002E">MENINA HOJE</text>
+  <text x="240" y="140" font-family="Arial, sans-serif" font-weight="bold" font-size="40" fill="#E91E63">LÍDER AMANHÃ</text>
+</svg>
